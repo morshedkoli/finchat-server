@@ -113,4 +113,8 @@ async function sendPushToUser(userId, notification, data = {}) {
   }
 }
 
-module.exports = { sendPushToUser };
+function isFirebaseInitialized() {
+  return firebaseInitialized;
+}
+
+module.exports = { sendPushToUser, isFirebaseInitialized };
