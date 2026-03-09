@@ -7,16 +7,17 @@ const nodemailer = require('nodemailer');
 
 async function sendOtpEmail(to, code) {
   const transporter = nodemailer.createTransport({
-    host: config.brevo.smtpHost,
-    port: config.brevo.smtpPort,
+    host: config.gmail.smtpHost,
+    port: config.gmail.smtpPort,
+    secure: true,
     auth: {
-      user: config.brevo.smtpUser,
-      pass: config.brevo.smtpPass,
+      user: config.gmail.smtpUser,
+      pass: config.gmail.smtpPass,
     },
   });
 
   const mailOptions = {
-    from: `${config.brevo.senderName} <${config.brevo.senderEmail}>`,
+    from: `${config.gmail.senderName} <${config.gmail.senderEmail}>`,
     to,
     subject: 'Your FinChat verification code',
     html: `
@@ -81,11 +82,11 @@ async function sendOtpEmail(to, code) {
   };
 
   try {
-    const info = await transporter.sendMail(mailOptions);
-    console.log('[mailer] Email sent successfully, id:', info.messageId);
-  } catch (err) {
-    console.error('[mailer] Brevo SMTP error:', err);
-    throw new Error('Brevo SMTP error: ' + err.message);
+      const info = await transporter.sendMail(mailOptions);
+      console.log('[mailer] Email sent successfully, id:', info.messageId);
+    } catch (err) {
+      console.error('[mailer] Gmail SMTP error:', err);
+      throw new Error('Gmail SMTP error: ' + err.message);
   }
 }
 

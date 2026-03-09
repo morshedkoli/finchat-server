@@ -27,4 +27,12 @@ module.exports = {
       senderName: process.env.BREVO_SENDER_NAME || 'FinChat',
       senderEmail: process.env.BREVO_SENDER_EMAIL || '',
     },
+    gmail: {
+      smtpHost: process.env.GMAIL_SMTP_HOST || 'smtp.gmail.com',
+      smtpPort: parseInt(process.env.GMAIL_SMTP_PORT, 10) || 465,
+      smtpUser: process.env.GMAIL_SMTP_USER || '',
+      smtpPass: process.env.GMAIL_SMTP_PASS || '',
+      senderName: process.env.GMAIL_SENDER_NAME || 'FinChat',
+      senderEmail: process.env.GMAIL_SENDER_EMAIL || '',
+    },
 };
