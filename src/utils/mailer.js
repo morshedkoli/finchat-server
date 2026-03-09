@@ -1,21 +1,25 @@
-const config = require('../config');
 
 /**
- * Send an OTP email via Resend API.
- * Docs: https://resend.com/docs/api-reference/emails/send-email
+ * Send an OTP email via Brevo SMTP.
+ * Docs: https://www.brevo.com/docs/send-email-smtp/
  */
+const nodemailer = require('nodemailer');
+
 async function sendOtpEmail(to, code) {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.resend.apiKey}`,
-      'Content-Type': 'application/json',
+  const transporter = nodemailer.createTransport({
+    host: config.brevo.smtpHost,
+    port: config.brevo.smtpPort,
+    auth: {
+      user: config.brevo.smtpUser,
+      pass: config.brevo.smtpPass,
     },
-    body: JSON.stringify({
-      from: `${config.resend.senderName} <${config.resend.senderEmail}>`,
-      to: [to],
-      subject: 'Your FinChat verification code',
-      html: `
+  });
+
+  const mailOptions = {
+    from: `${config.brevo.senderName} <${config.brevo.senderEmail}>`,
+    to,
+    subject: 'Your FinChat verification code',
+    html: `
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
@@ -23,23 +27,17 @@ async function sendOtpEmail(to, code) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f0f2f5;padding:40px 20px;">
     <tr><td align="center">
       <table role="presentation" width="420" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
-
-        <!-- Header -->
         <tr>
           <td style="background:linear-gradient(135deg,#246BFD 0%,#5B8FFE 100%);padding:32px 32px 28px;text-align:center;">
             <div style="font-size:28px;font-weight:700;color:#ffffff;letter-spacing:-0.5px;">Fin<span style="opacity:0.85;">Chat</span></div>
             <div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,0.75);font-weight:400;">Secure Verification</div>
           </td>
         </tr>
-
-        <!-- Body -->
         <tr>
           <td style="padding:36px 32px 12px;text-align:center;">
             <div style="font-size:15px;color:#555;line-height:1.5;">Use the code below to verify your account.</div>
           </td>
         </tr>
-
-        <!-- OTP Code -->
         <tr>
           <td style="padding:20px 32px;text-align:center;">
             <div style="display:inline-block;background-color:#f0f4ff;border:2px dashed #246BFD;border-radius:12px;padding:18px 36px;">
@@ -47,8 +45,6 @@ async function sendOtpEmail(to, code) {
             </div>
           </td>
         </tr>
-
-        <!-- Expiry Notice -->
         <tr>
           <td style="padding:8px 32px 32px;text-align:center;">
             <div style="display:inline-block;background-color:#fff8ed;border-radius:8px;padding:10px 20px;">
@@ -56,15 +52,11 @@ async function sendOtpEmail(to, code) {
             </div>
           </td>
         </tr>
-
-        <!-- Divider -->
         <tr>
           <td style="padding:0 32px;">
             <div style="border-top:1px solid #eee;"></div>
           </td>
         </tr>
-
-        <!-- Footer -->
         <tr>
           <td style="padding:24px 32px 32px;text-align:center;">
             <div style="font-size:12px;color:#999;line-height:1.6;">
@@ -73,10 +65,7 @@ async function sendOtpEmail(to, code) {
             </div>
           </td>
         </tr>
-
       </table>
-
-      <!-- Sub-footer -->
       <table role="presentation" width="420" cellpadding="0" cellspacing="0">
         <tr>
           <td style="padding:20px 32px;text-align:center;">
@@ -84,23 +73,23 @@ async function sendOtpEmail(to, code) {
           </td>
         </tr>
       </table>
-
     </td></tr>
   </table>
 </body>
 </html>
-      `,
-    }),
-  });
+    `,
+  };
 
-  if (!res.ok) {
-    const body = await res.text();
-    console.error(`[mailer] Resend API error ${res.status}:`, body);
-    throw new Error(`Resend API error ${res.status}: ${body}`);
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    console.log('[mailer] Email sent successfully, id:', info.messageId);
+  } catch (err) {
+    console.error('[mailer] Brevo SMTP error:', err);
+    throw new Error('Brevo SMTP error: ' + err.message);
   }
+}
 
-  const data = await res.json();
-  console.log('[mailer] Email sent successfully, id:', data.id);
+module.exports = { sendOtpEmail };
 }
 
 module.exports = { sendOtpEmail };

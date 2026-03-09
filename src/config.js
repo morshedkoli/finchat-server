@@ -19,4 +19,12 @@ module.exports = {
     senderName: process.env.RESEND_SENDER_NAME || 'FinChat',
     senderEmail: process.env.RESEND_SENDER_EMAIL || 'onboarding@resend.dev',
   },
+    brevo: {
+      smtpHost: process.env.BREVO_SMTP_HOST || 'smtp-relay.brevo.com',
+      smtpPort: parseInt(process.env.BREVO_SMTP_PORT, 10) || 587,
+      smtpUser: process.env.BREVO_SMTP_USER || '',
+      smtpPass: process.env.BREVO_SMTP_PASS || '',
+      senderName: process.env.BREVO_SENDER_NAME || 'FinChat',
+      senderEmail: process.env.BREVO_SENDER_EMAIL || '',
+    },
 };
